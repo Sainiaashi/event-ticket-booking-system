@@ -134,6 +134,18 @@ Frontend runs at:
 
 `http://localhost:5173`
 
+## Demo Admin Credentials
+
+An admin account is pre-created for assessment and testing.
+
+- **Email:** `aashi@gmail.com`
+- **Password:** `Aashi@123`
+- **Role:** `ADMIN`
+
+Use these credentials to access the Admin Dashboard, create and manage events, and add seats.
+
+Normal users can register through the application's registration page.
+
 ## API Endpoints
 
 ### Authentication
