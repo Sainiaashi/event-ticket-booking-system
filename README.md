@@ -172,16 +172,21 @@ npm run build
 
 All backend tests, frontend lint checks and the production build passed during development.
 
+
 ## Screenshots
 
-Add application screenshots in a `screenshots/` directory and include them here.
+### Login and Registration
+![Screenshot 1](Screenshots/Screenshot%202026-12-13%20155420.png)
 
-Suggested screenshots:
-- Registration and login
-- Upcoming events and search
-- Booking confirmation
-- My Bookings
-- Admin dashboard
+### Events and Booking
+![Screenshot 2](Screenshots/Screenshot%202026-12-13%20155443.png)
+
+### Booking Management
+![Screenshot 3](Screenshots/Screenshot%202026-12-13%20155507.png)
+
+### Admin Dashboard
+![Screenshot 4](Screenshots/Screenshot%202026-12-13%20155518.png)
+
 
 ## My AI Usage
 
