@@ -24,6 +24,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import org.springframework.http.MediaType;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import org.springframework.beans.factory.annotation.Autowired;
+import com.aashi.eventbooking.security.JwtService;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import com.aashi.eventbooking.security.JwtService;
+
 
 @Transactional
 @SpringBootTest
@@ -35,6 +42,9 @@ class AuthControllerTest {
 
 @Autowired
 private UserRepository userRepository;
+
+@Autowired
+private JwtService jwtService;
 
     @Test
     void shouldRegisterNewUserSuccessfully() throws Exception {
@@ -184,5 +194,29 @@ void shouldRejectLoginWithWrongPassword() throws Exception {
             .andExpect(status().isUnauthorized());
 }
 
+
+@Test
+void shouldRejectRequestWithoutToken() throws Exception {
+    mockMvc.perform(get("/api/events"))
+            .andExpect(status().isUnauthorized());
+}
+
+@Test
+void shouldRejectRequestWithInvalidToken() throws Exception {
+    mockMvc.perform(get("/api/events")
+            .header("Authorization", "Bearer invalid.token.here"))
+            .andExpect(status().isUnauthorized());
+}
+
+@Test
+void shouldAllowRequestWithValidToken() throws Exception {
+    String token = jwtService.generateToken(
+            "test@example.com", "USER"
+    );
+
+    mockMvc.perform(get("/api/events")
+            .header("Authorization", "Bearer " + token))
+            .andExpect(status().isNotFound());
+}
 
 }
