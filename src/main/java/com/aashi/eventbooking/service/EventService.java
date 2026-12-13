@@ -10,6 +10,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import java.time.LocalDateTime;
+
 @Service
 public class EventService {
 
@@ -43,4 +49,35 @@ public class EventService {
 
         return eventRepository.save(event);
     }
+
+
+@Transactional(readOnly = true)
+public Page<Event> getUpcomingEvents(int page, int size) {
+
+    if (page < 0) {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST,
+            "Page number cannot be negative"
+        );
+    }
+
+    if (size < 1 || size > 100) {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST,
+            "Page size must be between 1 and 100"
+        );
+    }
+
+    Pageable pageable = PageRequest.of(
+        page,
+        size,
+        Sort.by(Sort.Direction.ASC, "dateTime")
+    );
+
+    return eventRepository.findUpcomingEvents(
+        LocalDateTime.now(),
+        pageable
+    );
+}
+
 }

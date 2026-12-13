@@ -31,4 +31,16 @@ public class EventController {
                 .status(HttpStatus.CREATED)
                 .body(createdEvent);
     }
+
+
+@GetMapping
+public ResponseEntity<org.springframework.data.domain.Page<Event>> getUpcomingEvents(
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size) {
+
+    return ResponseEntity.ok(
+        eventService.getUpcomingEvents(page, size)
+    );
+}
+
 }
