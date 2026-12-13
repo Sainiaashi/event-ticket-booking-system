@@ -25,7 +25,7 @@ import java.time.LocalDateTime;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
-
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -316,6 +316,77 @@ void shouldRejectEventSearchWithoutToken() throws Exception {
     mockMvc.perform(get("/api/events/search")
             .param("name", "Java"))
             .andExpect(status().isUnauthorized());
+}
+
+@Test
+void shouldAllowAdminToUpdateEvent() throws Exception {
+    Event event = eventRepository.save(createTestEvent(
+        "UPDATE-" + UUID.randomUUID(),
+        "Original Java Workshop",
+        LocalDateTime.now().plusDays(30)
+    ));
+
+    String token = jwtService.generateToken("admin@example.com", "ADMIN");
+
+    String updatedJson = createEventJson()
+        .replace("Java Developer Conference", "Updated Java Workshop");
+
+    mockMvc.perform(put("/api/events/" + event.getId())
+            .header("Authorization", "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(updatedJson))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.name").value("Updated Java Workshop"));
+}
+
+@Test
+void shouldRejectEventUpdateWithoutToken() throws Exception {
+    mockMvc.perform(put("/api/events/1")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(createEventJson()))
+        .andExpect(status().isUnauthorized());
+}
+
+@Test
+void shouldRejectEventUpdateForNormalUser() throws Exception {
+    String token = jwtService.generateToken("user@example.com", "USER");
+
+    mockMvc.perform(put("/api/events/1")
+            .header("Authorization", "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(createEventJson()))
+        .andExpect(status().isForbidden());
+}
+
+@Test
+void shouldReturnNotFoundWhenUpdatingNonExistingEvent() throws Exception {
+    String token = jwtService.generateToken("admin@example.com", "ADMIN");
+
+    mockMvc.perform(put("/api/events/999999")
+            .header("Authorization", "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(createEventJson()))
+        .andExpect(status().isNotFound());
+}
+
+@Test
+void shouldRejectEventUpdateWithInvalidData() throws Exception {
+    Event event = eventRepository.save(createTestEvent(
+        "INVALID-UPDATE-" + UUID.randomUUID(),
+        "Original Workshop",
+        LocalDateTime.now().plusDays(30)
+    ));
+
+    String token = jwtService.generateToken("admin@example.com", "ADMIN");
+
+    String invalidJson = createEventJson()
+        .replace("\"name\": \"Java Developer Conference\",", "\"name\": \"\",");
+
+    mockMvc.perform(put("/api/events/" + event.getId())
+            .header("Authorization", "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(invalidJson))
+        .andExpect(status().isBadRequest());
 }
 
 
