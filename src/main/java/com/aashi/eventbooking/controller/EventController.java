@@ -68,6 +68,15 @@ public ResponseEntity<Page<Event>> searchEvents(
         )
     );
 }
+ 
+@PutMapping("/{id}")
+public ResponseEntity<Event> updateEvent(
+        @PathVariable Long id,
+        @Valid @RequestBody CreateEventRequest request) {
 
+    Event updatedEvent = eventService.updateEvent(id, request);
+
+    return ResponseEntity.ok(updatedEvent);
+}
 
 }

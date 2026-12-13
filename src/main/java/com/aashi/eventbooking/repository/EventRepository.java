@@ -48,5 +48,5 @@ Page<Event> searchUpcomingEvents(
         @Param("currentTime") LocalDateTime currentTime,
         Pageable pageable
 );
-
+boolean existsByEventCodeAndIdNot(String eventCode, Long id);
 }

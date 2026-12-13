@@ -150,5 +150,35 @@ private String normalize(String value) {
     }
     return value.trim().toLowerCase(Locale.ROOT);
 }
+ 
+ @Transactional
+public Event updateEvent(Long id, CreateEventRequest request) {
 
+    Event event = eventRepository.findById(id)
+        .orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.NOT_FOUND,
+            "Event not found"
+        ));
+
+    String eventCode = request.eventCode().trim().toUpperCase();
+
+    if (eventRepository.existsByEventCodeAndIdNot(eventCode, id)) {
+        throw new ResponseStatusException(
+            HttpStatus.CONFLICT,
+            "Event code already exists"
+        );
+    }
+
+    event.updateDetails(
+        eventCode,
+        request.name().trim(),
+        request.venue().trim(),
+        request.category().trim(),
+        request.dateTime(),
+        request.ticketPrice(),
+        request.availableSeats()
+    );
+
+    return eventRepository.save(event);
+}
 }

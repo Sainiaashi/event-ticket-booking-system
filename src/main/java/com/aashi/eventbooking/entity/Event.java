@@ -60,6 +60,23 @@ public class Event {
         this.ticketPrice = ticketPrice;
         this.availableSeats = availableSeats;
     }
+    public void updateDetails(
+        String eventCode,
+        String name,
+        String venue,
+        String category,
+        LocalDateTime dateTime,
+        BigDecimal ticketPrice,
+        Integer availableSeats) {
+
+    this.eventCode = eventCode;
+    this.name = name;
+    this.venue = venue;
+    this.category = category;
+    this.dateTime = dateTime;
+    this.ticketPrice = ticketPrice;
+    this.availableSeats = availableSeats;
+}
 
     public Long getId() { return id; }
     public String getEventCode() { return eventCode; }
