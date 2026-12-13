@@ -2,6 +2,21 @@
 
 A full-stack event ticket booking application built with Java, Spring Boot, MySQL, React and JWT authentication. Users can discover upcoming events, search and filter events, book tickets and manage their bookings. Administrators can manage events and available seats.
 
+
+## Note on Original AI Conversation History
+
+The assessment requests that complete AI conversation histories be maintained in the `prompts/` directory.
+
+During preparation of this submission, I attempted to obtain my original ChatGPT conversation history through the official **Export Data** feature under Settings → Data Controls.
+
+After requesting the export, the interface indicated that processing and delivery could take several days. As the assessment submission deadline did not permit waiting for the export, I prepared this structured AI Development Interaction Log using the project context and development activities available in the current conversation.
+
+This document is intended to transparently record the areas in which AI assistance was used. It is not presented as a complete, unedited transcript of the original conversation.
+
+I have not fabricated or reconstructed missing prompts or responses. The original export can be provided separately if it becomes available and is requested.
+
+**Reason for providing this document:** To maintain transparency about AI assistance while meeting the submission timeline.
+
 ## Features
 
 ### User
