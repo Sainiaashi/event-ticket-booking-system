@@ -17,6 +17,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
+import com.aashi.eventbooking.entity.Event;
+import com.aashi.eventbooking.repository.EventRepository;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+
+
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -27,6 +36,9 @@ class EventControllerTest {
 
     @Autowired
     private JwtService jwtService;
+
+    @Autowired
+private EventRepository eventRepository;
 
     private String createEventJson() {
         return """
@@ -150,5 +162,94 @@ void shouldRejectDuplicateEventCode() throws Exception {
             .content(eventJson))
             .andExpect(status().isConflict());
 }
+
+
+@Test
+void shouldReturnUpcomingEventsForAuthenticatedUser() throws Exception {
+    Event event = createTestEvent(
+            "UPCOMING-" + UUID.randomUUID(),
+            "Upcoming Java Meetup",
+            LocalDateTime.now().plusDays(10)
+    );
+    eventRepository.save(event);
+
+    String token = jwtService.generateToken("user@example.com", "USER");
+
+    mockMvc.perform(get("/api/events")
+            .header("Authorization", "Bearer " + token)
+            .param("page", "0")
+            .param("size", "10"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.content[*].name")
+                    .value(org.hamcrest.Matchers.hasItem("Upcoming Java Meetup")));
+}
+
+@Test
+void shouldRejectUpcomingEventsRequestWithoutToken() throws Exception {
+    mockMvc.perform(get("/api/events"))
+            .andExpect(status().isUnauthorized());
+}
+
+@Test
+void shouldExcludePastEvents() throws Exception {
+    Event pastEvent = createTestEvent(
+            "PAST-" + UUID.randomUUID(),
+            "Past Java Meetup",
+            LocalDateTime.now().minusDays(5)
+    );
+    eventRepository.save(pastEvent);
+
+    String token = jwtService.generateToken("user@example.com", "USER");
+
+    String response = mockMvc.perform(get("/api/events")
+            .header("Authorization", "Bearer " + token)
+            .param("page", "0")
+            .param("size", "100"))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
+
+    org.junit.jupiter.api.Assertions.assertFalse(
+            response.contains("Past Java Meetup")
+    );
+}
+
+@Test
+void shouldRespectPaginationSize() throws Exception {
+    Event event = createTestEvent(
+            "PAGE-" + UUID.randomUUID(),
+            "Pagination Test Event",
+            LocalDateTime.now().plusDays(15)
+    );
+    eventRepository.save(event);
+
+    String token = jwtService.generateToken("user@example.com", "USER");
+
+    mockMvc.perform(get("/api/events")
+            .header("Authorization", "Bearer " + token)
+            .param("page", "0")
+            .param("size", "1"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.size").value(1))
+            .andExpect(jsonPath("$.number").value(0));
+}
+
+private Event createTestEvent(
+        String eventCode,
+        String name,
+        LocalDateTime dateTime) {
+
+    return new Event(
+            eventCode,
+            name,
+            "Delhi",
+            "Technology",
+            dateTime,
+            new BigDecimal("499.00"),
+            100
+    );
+}
+
 
 }

@@ -216,7 +216,7 @@ void shouldAllowRequestWithValidToken() throws Exception {
 
     mockMvc.perform(get("/api/events")
             .header("Authorization", "Bearer " + token))
-            .andExpect(status().isNotFound());
+            .andExpect(status().isOk());
 }
 
 }
