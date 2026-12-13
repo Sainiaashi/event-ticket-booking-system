@@ -390,4 +390,42 @@ void shouldRejectEventUpdateWithInvalidData() throws Exception {
 }
 
 
+@Test
+void shouldRejectUpdateWithDuplicateEventCode() throws Exception {
+    String duplicateCode = "DUPLICATE-" + UUID.randomUUID();
+
+    Event firstEvent = eventRepository.save(createTestEvent(
+        duplicateCode,
+        "First Java Workshop",
+        LocalDateTime.now().plusDays(30)
+    ));
+
+    Event secondEvent = eventRepository.save(createTestEvent(
+        "SECOND-" + UUID.randomUUID(),
+        "Second Java Workshop",
+        LocalDateTime.now().plusDays(40)
+    ));
+
+    String token = jwtService.generateToken("admin@example.com", "ADMIN");
+
+    String updateJson = """
+        {
+            "eventCode": "%s",
+            "name": "Updated Workshop",
+            "venue": "Delhi",
+            "category": "Technology",
+            "dateTime": "2027-08-15T10:00:00",
+            "ticketPrice": 599.00,
+            "availableSeats": 100
+        }
+        """.formatted(duplicateCode);
+
+    mockMvc.perform(put("/api/events/" + secondEvent.getId())
+            .header("Authorization", "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(updateJson))
+        .andExpect(status().isConflict());
+}
+
+
 }
