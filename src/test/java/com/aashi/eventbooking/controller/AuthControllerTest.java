@@ -12,6 +12,14 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+import java.util.UUID;
+
+import com.aashi.eventbooking.repository.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
+
+import org.springframework.transaction.annotation.Transactional;
+
+@Transactional
 @SpringBootTest
 @AutoConfigureMockMvc
 class AuthControllerTest {
@@ -19,17 +27,21 @@ class AuthControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
+@Autowired
+private UserRepository userRepository;
 
     @Test
     void shouldRegisterNewUserSuccessfully() throws Exception {
 
-        String request = """
-                {
-                    "name": "Aashi",
-                    "email": "aashi@example.com",
-                    "password": "Password123"
-                }
-                """;
+       String email = "aashi-" + UUID.randomUUID() + "@example.com";
+
+String request = """
+        {
+            "name": "Aashi",
+            "email": "%s",
+            "password": "Password123"
+        }
+        """.formatted(email);
 
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -37,8 +49,70 @@ class AuthControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").exists())
                 .andExpect(jsonPath("$.name").value("Aashi"))
-                .andExpect(jsonPath("$.email").value("aashi@example.com"))
+                .andExpect(jsonPath("$.email").value(email))
                 .andExpect(jsonPath("$.password").doesNotExist())
                 .andExpect(jsonPath("$.passwordHash").doesNotExist());
     }
+
+@Test
+void shouldRejectDuplicateEmail() throws Exception {
+
+    String request = """
+            {
+                "name": "Aashi",
+                "email": "duplicate@example.com",
+                "password": "Password123"
+            }
+            """;
+
+    mockMvc.perform(post("/api/auth/register")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(request))
+            .andExpect(status().isCreated());
+
+    mockMvc.perform(post("/api/auth/register")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(request))
+            .andExpect(status().isConflict());
+}
+
+@Test
+void shouldRejectInvalidEmail() throws Exception {
+
+    String request = """
+            {
+                "name": "Aashi",
+                "email": "invalid-email",
+                "password": "Password123"
+            }
+            """;
+
+    mockMvc.perform(post("/api/auth/register")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(request))
+            .andExpect(status().isBadRequest());
+}
+
+@Test
+void shouldRejectShortPassword() throws Exception {
+
+    String request = """
+            {
+                "name": "Aashi",
+                "email": "shortpass@example.com",
+                "password": "123"
+            }
+            """;
+
+    mockMvc.perform(post("/api/auth/register")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(request))
+            .andExpect(status().isBadRequest());
+}
+
+@BeforeEach
+void cleanTestData() {
+    userRepository.deleteByEmail("duplicate@example.com");
+}
+
 }
