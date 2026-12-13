@@ -37,18 +37,36 @@ public class SecurityConfig {
                     new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)
                 )
             )
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                    HttpMethod.POST,
-                    "/api/auth/register",
-                    "/api/auth/login"
-                ).permitAll()
-                .anyRequest().authenticated()
-            )
-            .addFilterBefore(
-                jwtAuthenticationFilter,
-                UsernamePasswordAuthenticationFilter.class
-            );
+            
+.authorizeHttpRequests(auth -> auth
+    .requestMatchers(
+        HttpMethod.POST,
+        "/api/auth/register",
+        "/api/auth/login"
+    ).permitAll()
+
+    .requestMatchers(
+        HttpMethod.POST,
+        "/api/events",
+        "/api/events/*/add-seats"
+    ).hasRole("ADMIN")
+
+    .requestMatchers(
+        HttpMethod.PUT,
+        "/api/events/**"
+    ).hasRole("ADMIN")
+
+    .requestMatchers(
+        HttpMethod.DELETE,
+        "/api/events/**"
+    ).hasRole("ADMIN")
+
+    .anyRequest().authenticated()
+)
+.addFilterBefore(
+            jwtAuthenticationFilter,
+            UsernamePasswordAuthenticationFilter.class
+        );
 
         return http.build();
     }
