@@ -139,7 +139,7 @@ Frontend runs at:
 An admin account is pre-created for assessment and testing.
 
 - **Email:** `aashi@gmail.com`
-- **Password:** `Aashi@123`
+- **Password:** `Aashi#123`
 - **Role:** `ADMIN`
 
 Use these credentials to access the Admin Dashboard, create and manage events, and add seats.
