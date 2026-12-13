@@ -428,4 +428,75 @@ void shouldRejectUpdateWithDuplicateEventCode() throws Exception {
 }
 
 
+@Test
+void shouldAllowAdminToAddSeats() throws Exception {
+    Event event = eventRepository.save(createTestEvent(
+        "SEATS-" + UUID.randomUUID(),
+        "Java Workshop",
+        LocalDateTime.now().plusDays(30)
+    ));
+
+    String token = jwtService.generateToken("admin@example.com", "ADMIN");
+
+    mockMvc.perform(post("/api/events/" + event.getId() + "/add-seats")
+            .header("Authorization", "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                    "seats": 50
+                }
+                """))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.availableSeats").value(150));
+}
+
+@Test
+void shouldRejectAddingSeatsForNormalUser() throws Exception {
+    String token = jwtService.generateToken("user@example.com", "USER");
+
+    mockMvc.perform(post("/api/events/1/add-seats")
+            .header("Authorization", "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                    "seats": 50
+                }
+                """))
+        .andExpect(status().isForbidden());
+}
+
+@Test
+void shouldRejectAddingSeatsWithoutToken() throws Exception {
+    mockMvc.perform(post("/api/events/1/add-seats")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                    "seats": 50
+                }
+                """))
+        .andExpect(status().isUnauthorized());
+}
+
+@Test
+void shouldRejectAddingZeroSeats() throws Exception {
+    Event event = eventRepository.save(createTestEvent(
+        "ZERO-SEATS-" + UUID.randomUUID(),
+        "Java Workshop",
+        LocalDateTime.now().plusDays(30)
+    ));
+
+    String token = jwtService.generateToken("admin@example.com", "ADMIN");
+
+    mockMvc.perform(post("/api/events/" + event.getId() + "/add-seats")
+            .header("Authorization", "Bearer " + token)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                    "seats": 0
+                }
+                """))
+        .andExpect(status().isBadRequest());
+}
+
+
 }
