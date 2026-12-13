@@ -18,14 +18,18 @@ import java.time.LocalDateTime;
 
 import java.math.BigDecimal;
 import java.util.Locale;
+import com.aashi.eventbooking.repository.BookingRepository;
 
 @Service
 public class EventService {
 
     private final EventRepository eventRepository;
+    private final BookingRepository bookingRepository;
 
-    public EventService(EventRepository eventRepository) {
+    public EventService(EventRepository eventRepository,
+    BookingRepository bookingRepository) {
         this.eventRepository = eventRepository;
+        this.bookingRepository=bookingRepository;
     }
 
     @Transactional
@@ -193,5 +197,21 @@ public Event addSeats(Long id, Integer seats) {
     event.addSeats(seats);
 
     return eventRepository.save(event);
+}
+
+@Transactional
+public void deleteEvent(Long id) {
+
+    Event event = eventRepository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(
+                    HttpStatus.NOT_FOUND, "Event not found"));
+
+    if (bookingRepository.existsByEventId(id)) {
+        throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Cannot delete an event with booking history");
+    }
+
+    eventRepository.delete(event);
 }
 }

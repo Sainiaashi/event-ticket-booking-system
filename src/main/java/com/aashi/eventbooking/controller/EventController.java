@@ -16,6 +16,8 @@ import java.time.LocalDateTime;
 import org.springframework.data.domain.Page;
 import com.aashi.eventbooking.dto.AddSeatsRequest;
 
+import org.springframework.web.bind.annotation.DeleteMapping;
+
 @RestController
 @RequestMapping("/api/events")
 public class EventController {
@@ -89,5 +91,9 @@ public ResponseEntity<Event> addSeats(
 
     return ResponseEntity.ok(updatedEvent);
 }
-
+@DeleteMapping("/{id}")
+public ResponseEntity<Void> deleteEvent(@PathVariable Long id) {
+    eventService.deleteEvent(id);
+    return ResponseEntity.noContent().build();
+}
 }

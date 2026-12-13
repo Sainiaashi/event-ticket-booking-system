@@ -11,6 +11,10 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDateTime;
 import java.math.BigDecimal;
 
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import java.util.Optional;
+
 public interface EventRepository extends JpaRepository<Event, Long> {
 
     boolean existsByEventCode(String eventCode);
@@ -49,4 +53,8 @@ Page<Event> searchUpcomingEvents(
         Pageable pageable
 );
 boolean existsByEventCodeAndIdNot(String eventCode, Long id);
+
+@Lock(LockModeType.PESSIMISTIC_WRITE)
+@Query("SELECT e FROM Event e WHERE e.id = :id")
+Optional<Event> findByIdForUpdate(@Param("id") Long id);
 }
