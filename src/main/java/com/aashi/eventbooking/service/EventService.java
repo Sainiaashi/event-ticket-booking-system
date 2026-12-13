@@ -16,6 +16,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import java.time.LocalDateTime;
 
+import java.math.BigDecimal;
+import java.util.Locale;
+
 @Service
 public class EventService {
 
@@ -78,6 +81,74 @@ public Page<Event> getUpcomingEvents(int page, int size) {
         LocalDateTime.now(),
         pageable
     );
+}
+
+@Transactional(readOnly = true)
+public Page<Event> searchEvents(
+        String name,
+        String venue,
+        String category,
+        LocalDateTime dateFrom,
+        LocalDateTime dateTo,
+        BigDecimal minPrice,
+        BigDecimal maxPrice,
+        int page,
+        int size) {
+
+    if (page < 0 || size < 1 || size > 100) {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST,
+            "Invalid pagination parameters"
+        );
+    }
+
+    if (dateFrom != null && dateTo != null && dateFrom.isAfter(dateTo)) {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST,
+            "Start date cannot be after end date"
+        );
+    }
+
+    if (minPrice != null && minPrice.signum() < 0 ||
+        maxPrice != null && maxPrice.signum() < 0) {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST,
+            "Price filters cannot be negative"
+        );
+    }
+
+    if (minPrice != null && maxPrice != null &&
+        minPrice.compareTo(maxPrice) > 0) {
+        throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST,
+            "Minimum price cannot exceed maximum price"
+        );
+    }
+
+    Pageable pageable = PageRequest.of(
+        page,
+        size,
+        Sort.by(Sort.Direction.ASC, "dateTime")
+    );
+
+    return eventRepository.searchUpcomingEvents(
+        normalize(name),
+        normalize(venue),
+        normalize(category),
+        dateFrom,
+        dateTo,
+        minPrice,
+        maxPrice,
+        LocalDateTime.now(),
+        pageable
+    );
+}
+
+private String normalize(String value) {
+    if (value == null || value.isBlank()) {
+        return null;
+    }
+    return value.trim().toLowerCase(Locale.ROOT);
 }
 
 }

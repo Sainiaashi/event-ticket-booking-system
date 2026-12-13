@@ -11,6 +11,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import org.springframework.data.domain.Page;
+
 @RestController
 @RequestMapping("/api/events")
 public class EventController {
@@ -42,5 +46,28 @@ public ResponseEntity<org.springframework.data.domain.Page<Event>> getUpcomingEv
         eventService.getUpcomingEvents(page, size)
     );
 }
+
+@GetMapping("/search")
+public ResponseEntity<Page<Event>> searchEvents(
+        @RequestParam(required = false) String name,
+        @RequestParam(required = false) String venue,
+        @RequestParam(required = false) String category,
+        @RequestParam(required = false) LocalDateTime dateFrom,
+        @RequestParam(required = false) LocalDateTime dateTo,
+        @RequestParam(required = false) BigDecimal minPrice,
+        @RequestParam(required = false) BigDecimal maxPrice,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "10") int size) {
+
+    return ResponseEntity.ok(
+        eventService.searchEvents(
+            name, venue, category,
+            dateFrom, dateTo,
+            minPrice, maxPrice,
+            page, size
+        )
+    );
+}
+
 
 }
