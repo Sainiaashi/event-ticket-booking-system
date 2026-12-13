@@ -19,6 +19,12 @@ import org.junit.jupiter.api.BeforeEach;
 
 import org.springframework.transaction.annotation.Transactional;
 
+
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.http.MediaType;
+
+
 @Transactional
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -114,5 +120,69 @@ void shouldRejectShortPassword() throws Exception {
 void cleanTestData() {
     userRepository.deleteByEmail("duplicate@example.com");
 }
+
+
+@Test
+void shouldLoginWithValidCredentials() throws Exception {
+    String email = "login-" + UUID.randomUUID() + "@example.com";
+
+    String registerRequest = """
+            {
+                "name": "Aashi",
+                "email": "%s",
+                "password": "Password123"
+            }
+            """.formatted(email);
+
+    mockMvc.perform(post("/api/auth/register")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(registerRequest))
+            .andExpect(status().isCreated());
+
+    String loginRequest = """
+            {
+                "email": "%s",
+                "password": "Password123"
+            }
+            """.formatted(email);
+
+    mockMvc.perform(post("/api/auth/login")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(loginRequest))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.token").exists())
+            .andExpect(jsonPath("$.tokenType").value("Bearer"));
+}
+
+@Test
+void shouldRejectLoginWithWrongPassword() throws Exception {
+    String email = "wrong-password-" + UUID.randomUUID() + "@example.com";
+
+    String registerRequest = """
+            {
+                "name": "Aashi",
+                "email": "%s",
+                "password": "Password123"
+            }
+            """.formatted(email);
+
+    mockMvc.perform(post("/api/auth/register")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(registerRequest))
+            .andExpect(status().isCreated());
+
+    String loginRequest = """
+            {
+                "email": "%s",
+                "password": "WrongPassword123"
+            }
+            """.formatted(email);
+
+    mockMvc.perform(post("/api/auth/login")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(loginRequest))
+            .andExpect(status().isUnauthorized());
+}
+
 
 }
