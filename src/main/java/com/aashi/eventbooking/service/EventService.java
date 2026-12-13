@@ -181,4 +181,17 @@ public Event updateEvent(Long id, CreateEventRequest request) {
 
     return eventRepository.save(event);
 }
+@Transactional
+public Event addSeats(Long id, Integer seats) {
+
+    Event event = eventRepository.findById(id)
+        .orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.NOT_FOUND,
+            "Event not found"
+        ));
+
+    event.addSeats(seats);
+
+    return eventRepository.save(event);
+}
 }

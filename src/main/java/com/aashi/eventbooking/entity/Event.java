@@ -86,4 +86,7 @@ public class Event {
     public LocalDateTime getDateTime() { return dateTime; }
     public BigDecimal getTicketPrice() { return ticketPrice; }
     public Integer getAvailableSeats() { return availableSeats; }
+    public void addSeats(Integer seats) {
+    this.availableSeats += seats;
+}
 }

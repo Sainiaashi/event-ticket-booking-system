@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import org.springframework.data.domain.Page;
+import com.aashi.eventbooking.dto.AddSeatsRequest;
 
 @RestController
 @RequestMapping("/api/events")
@@ -75,6 +76,16 @@ public ResponseEntity<Event> updateEvent(
         @Valid @RequestBody CreateEventRequest request) {
 
     Event updatedEvent = eventService.updateEvent(id, request);
+
+    return ResponseEntity.ok(updatedEvent);
+}
+
+@PostMapping("/{id}/add-seats")
+public ResponseEntity<Event> addSeats(
+        @PathVariable Long id,
+        @Valid @RequestBody AddSeatsRequest request) {
+
+    Event updatedEvent = eventService.addSeats(id, request.seats());
 
     return ResponseEntity.ok(updatedEvent);
 }
