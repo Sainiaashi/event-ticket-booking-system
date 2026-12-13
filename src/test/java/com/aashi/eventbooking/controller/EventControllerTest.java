@@ -252,4 +252,71 @@ private Event createTestEvent(
 }
 
 
+@Test
+void shouldSearchEventsByPartialName() throws Exception {
+    String unique = UUID.randomUUID().toString();
+
+    Event event = createTestEvent(
+        "SEARCH-" + unique,
+        "UniqueWorkshop-" + unique,
+        LocalDateTime.now().plusDays(30)
+    );
+
+    eventRepository.save(event);
+
+    String token = jwtService.generateToken("user@example.com", "USER");
+
+    mockMvc.perform(get("/api/events/search")
+            .header("Authorization", "Bearer " + token)
+            .param("name", "UniqueWorkshop-" + unique)
+            .param("page", "0")
+            .param("size", "10"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.content[*].name")
+            .value(org.hamcrest.Matchers.hasItem("UniqueWorkshop-" + unique)));
+}
+
+
+@Test
+void shouldSearchEventsUsingCombinedFilters() throws Exception {
+    String unique = UUID.randomUUID().toString();
+
+    Event matchingEvent = new Event(
+        "FILTER-" + unique,
+        "Unique Backend Conference " + unique,
+        "UniqueVenue-" + unique,
+        "UniqueCategory-" + unique,
+        LocalDateTime.now().plusDays(30),
+        new BigDecimal("799.00"),
+        100
+    );
+
+    eventRepository.save(matchingEvent);
+
+    String token = jwtService.generateToken("user@example.com", "USER");
+
+    mockMvc.perform(get("/api/events/search")
+            .header("Authorization", "Bearer " + token)
+            .param("name", "Unique Backend Conference")
+            .param("venue", "UniqueVenue-" + unique)
+            .param("category", "UniqueCategory-" + unique)
+            .param("minPrice", "799")
+            .param("maxPrice", "799")
+            .param("dateFrom", LocalDateTime.now().plusDays(1).toString())
+            .param("dateTo", LocalDateTime.now().plusDays(60).toString())
+            .param("page", "0")
+            .param("size", "10"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.content[*].eventCode")
+            .value(org.hamcrest.Matchers.hasItem("FILTER-" + unique)));
+}
+
+@Test
+void shouldRejectEventSearchWithoutToken() throws Exception {
+    mockMvc.perform(get("/api/events/search")
+            .param("name", "Java"))
+            .andExpect(status().isUnauthorized());
+}
+
+
 }
